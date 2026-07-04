@@ -1,0 +1,16 @@
+{
+  "name": "claytablets-lab",
+  "version": "0.1.0",
+  "description": "Artificial-market laboratory for latency-invariant market design (CTC). Reproduces published artificial-market research and explores the mechanism design space.",
+  "type": "module",
+  "license": "MIT",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "test": "node --test 'test/*.test.js'",
+    "check": "tsc -p tsconfig.json",
+    "run:skeleton": "node bin/run.js"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}

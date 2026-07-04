@@ -17,6 +17,9 @@
  *   Axis 4 — priority rule among executable orders at the clearing price.
  * @property {boolean} handicapsEnabled
  *   Axis 5 — whether δ_r / δ_c deadline handicaps are active (claims 6–7 machinery).
+ * @property {'persist'|'cycle-expire'|'ttl-expire'} persistence
+ *   Axis 6 — unexecuted orders carry into the next cycle unchanged (persist — standard
+ *   FBA behavior), expire at each uncross, or expire after a TTL (Mizuta's tc style).
  */
 
 /** @type {Profile} default walking-skeleton profile */
@@ -26,6 +29,7 @@ export const DEFAULT_PROFILE = {
   priceFormation: 'uniform-price',
   allocation: 'application-time',
   handicapsEnabled: true,
+  persistence: 'persist', // unexecuted orders carry over (standard FBA behavior)
 };
 
 /**

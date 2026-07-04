@@ -38,3 +38,15 @@ export function exponential(rand, mean) {
 export function randInt(rand, min, max) {
   return min + Math.floor(rand() * (max - min + 1));
 }
+
+/**
+ * Standard normal variate (Box–Muller).
+ * @param {() => number} rand
+ * @returns {number}
+ */
+export function normal(rand) {
+  let u = rand();
+  if (u === 0) u = Number.MIN_VALUE;
+  const v = rand();
+  return Math.sqrt(-2 * Math.log(u)) * Math.cos(2 * Math.PI * v);
+}

@@ -1,0 +1,12 @@
+portable=true
+mmPosted=393492
+mmFilled=700
+selfPairs=0
+fillRate=0.0017789434092688034
+meanAbsS=3.1715
+meanAbsSDayEnd=0.2
+finalPnLOverPf=0.007407000000011248
+naPosted=200000
+naFilled=60650
+trades=30675
+finalPrice=9998.71

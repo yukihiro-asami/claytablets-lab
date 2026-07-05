@@ -24,6 +24,7 @@
 //     hypothetical uncross would produce now (取引見込み価格).
 
 import { mulberry32, normal, randInt } from '../core/rng.js';
+import { plog, pexp, pnormal } from '../core/pmath.js';
 
 /** @typedef {{id:number, side:'buy'|'sell', price:number, qty:number, tSub:number, owner:'na'|'mm', dead:boolean}} SimOrder */
 
@@ -41,10 +42,16 @@ export const PAPER_PARAMS = Object.freeze({
  * @param {number} cfg.spreadRatio  P_spread / P_f (e.g. 0.0003)
  * @param {'SMM'|'PMM'|'PMM3'|'PMM4'} cfg.mmType
  * @param {Partial<typeof PAPER_PARAMS>} [cfg.params] scale-down overrides for smoke runs
+ * @param {boolean} [cfg.portable] use the portable math layer (pmath.js) — cross-language
+ *   bit-exact mode. Different variates from native mode; results are NOT comparable
+ *   across modes, only across languages within the same mode.
  */
 export function runMizuta(cfg) {
   const P = { ...PAPER_PARAMS, ...(cfg.params ?? {}) };
   const rand = mulberry32(cfg.seed);
+  const logf = cfg.portable ? plog : Math.log;
+  const expf = cfg.portable ? pexp : Math.exp;
+  const normf = cfg.portable ? pnormal : normal;
   const Pspread = cfg.spreadRatio * P.Pf;
 
   // agents (weights fixed at simulation start — KB §2.2)
@@ -182,11 +189,11 @@ export function runMizuta(cfg) {
 
     // --- NA order (KB eq 1–3) ---
     const a = agents[(t - 1) % P.n];
-    const rh = !bootstrap && t - a.tau >= 1 && priceHist[t - a.tau] > 0 ? Math.log(Pt / priceHist[t - a.tau]) : 0;
-    const eps = normal(rand) * P.sigmaEps;
-    const re = (a.w1 * Math.log(P.Pf / Pnow) + a.w2 * rh + a.u * eps) / (a.w1 + a.w2 + a.u);
-    const Pe = Pnow * Math.exp(re);
-    const Po = Pe + normal(rand) * P.Psigma;
+    const rh = !bootstrap && t - a.tau >= 1 && priceHist[t - a.tau] > 0 ? logf(Pt / priceHist[t - a.tau]) : 0;
+    const eps = normf(rand) * P.sigmaEps;
+    const re = (a.w1 * logf(P.Pf / Pnow) + a.w2 * rh + a.u * eps) / (a.w1 + a.w2 + a.u);
+    const Pe = Pnow * expf(re);
+    const Po = Pe + normf(rand) * P.Psigma;
     const ref = bootstrap ? P.Pf : Pe;
     if (ref > Po) { const o = /** @type {SimOrder} */ ({ id: nextId++, side: 'buy', price: roundBuy(Po), qty: 1, tSub: t, owner: 'na', dead: false }); insert(o); naByTime.push(o); naPosted++; }
     else if (ref < Po) { const o = /** @type {SimOrder} */ ({ id: nextId++, side: 'sell', price: roundSell(Po), qty: 1, tSub: t, owner: 'na', dead: false }); insert(o); naByTime.push(o); naPosted++; }
@@ -209,7 +216,7 @@ export function runMizuta(cfg) {
   }
 
   return {
-    params: { ...P, dt: cfg.dt, spreadRatio: cfg.spreadRatio, mmType: cfg.mmType, seed: cfg.seed, te: cfg.te },
+    params: { ...P, dt: cfg.dt, spreadRatio: cfg.spreadRatio, mmType: cfg.mmType, seed: cfg.seed, te: cfg.te, portable: !!cfg.portable },
     mm: {
       posted: mmPosted, filled: mmFilled, selfPairs: mmSelfPairs,
       fillRate: mmPosted ? mmFilled / mmPosted : 0,

@@ -51,3 +51,21 @@ runs/          reproducible results (kept/ is committed)
 
 MIT (code). The market mechanism itself is patent-protected; see the paper for the
 examination record.
+
+## Cross-language verification
+
+`py/mizuta_ref.py` is an independent Python port of the simulator. In `--portable` mode
+both implementations replace transcendental library calls with a shared fixed-order
+polynomial layer (`src/core/pmath.js`) built only from IEEE 754 basic operations — which
+are exactly rounded and therefore bit-identical across runtimes. Result: for the same
+seed, Node and Python produce **bit-exact identical outputs** (verified at δt ∈ {1, 10,
+100}, 200k ticks):
+
+```
+node bin/crossdump.js --dt 10 --te 200000 --portable > a.txt
+python3 py/mizuta_ref.py --dt 10 --te 200000 --portable > b.txt
+diff a.txt b.txt   # empty — bit-exact
+```
+
+Two independent implementations agreeing to the last bit is the strongest form of
+reproduction we know how to offer. The same dumps serve as conformance test vectors.

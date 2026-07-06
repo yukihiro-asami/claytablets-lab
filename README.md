@@ -15,15 +15,17 @@ runnable half of the argument: **verify, don't trust.**
 
 ## Status
 
-Early. The walking skeleton runs: one information event, two regions (7 ms / 67 ms),
-pre-transmission stamps, propagation-conditioned deadline, uniform-price uncross with
-application-time priority, reproducible JSON output.
+The three-stage program, and where it stands:
 
-Program (three stages):
-1. **Reproduce** published artificial-market research (first target: Mizuta, SIG-FIN-018)
-   — reproduction validates the simulator.
-2. **Sweep** the design space to locate liquidity hot spots (5 major decision axes).
-3. **Calibrate** against measured latency distributions and public feed data.
+1. **Reproduce** published artificial-market research — done for the first target
+   (Mizuta, SIG-FIN-018): directional and approximate quantitative agreement with the
+   published tables (`bin/mizuta.js`, `test/mizuta.test.js`). Reproduction validates
+   the simulator; the methodology is the published model's, not ours.
+2. **Controlled comparison** — the same seeded world adjudicated under arrival-order
+   vs CTC ordering (`bin/geo.js`): the sniper's latency rent collapses (~95%) and the
+   surplus gap between near and far regions closes — latency envy-freeness in numbers
+   (`test/geo.test.js`).
+3. **Calibrate** against measured latency distributions and public feed data — next.
 
 ## Run
 
@@ -32,6 +34,8 @@ Requires Node ≥ 22. No dependencies, no build step, no database.
 ```
 npm test              # oracle tests: the paper's formulas are the expected values
 node bin/run.js 42    # walking skeleton with seed 42 → runs/skeleton-42.json
+node bin/mizuta.js    # stage 1: Mizuta SIG-FIN-018 reproduction
+node bin/geo.js       # stage 2: arrival-order vs CTC, same world
 ```
 
 Same seed → identical output, byte for byte.
@@ -42,9 +46,11 @@ Same seed → identical output, byte for byte.
 src/core/      the notation as pure functions (event, latency L̲≤L≤L̂, deadline, CTC)
 src/engine/    batch adjudication (uniform-price uncross, application-time priority)
 src/profile/   the design-space profile (shotgun axes)
+src/sim/       simulations: mizuta.js (stage 1), geo.js (stage 2)
+py/            independent Python reference port (cross-language verification)
 test/          node:test oracles
-bin/run.js     walking skeleton
-runs/          reproducible results (kept/ is committed)
+bin/           run.js, mizuta.js, geo.js, crossdump.js, scale-check.js
+runs/          reproducible results (kept/ and conformance dumps are committed)
 ```
 
 ## License
